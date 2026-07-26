@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Login</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      :root {
+        --navy-deep: #0f172a;
+        --navy-blue: #1e3a8a;
+        --blue: #2563eb;
+        --blue-dark: #1d4ed8;
+        --white: #ffffff;
+        --ink: #0f172a;
+        --muted: #64748b;
+        --line: #e2e8f0;
+        --danger: #dc2626;
+        --danger-bg: #fef2f2;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        height: 100%;
+      }
+
+      body {
+        font-family: "Inter", Arial, Helvetica, sans-serif;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        padding: 24px;
+        position: relative;
+        overflow: hidden;
+        background: linear-gradient(
+          135deg,
+          var(--navy-deep),
+          var(--navy-blue),
+          var(--blue)
+        );
+        background-size: 200% 200%;
+        animation: drift 16s ease infinite;
+      }
+
+      @keyframes drift {
+        0% {
+          background-position: 0% 50%;
+        }
+        50% {
+          background-position: 100% 50%;
+        }
+        100% {
+          background-position: 0% 50%;
+        }
+      }
+
+      /* ambient grid + glow, evokes a secure admin console rather than decoration for its own sake */
+      body::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background-image:
+          linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+        background-size: 42px 42px;
+        mask-image: radial-gradient(
+          ellipse 70% 60% at 50% 40%,
+          black 40%,
+          transparent 85%
+        );
+        pointer-events: none;
+      }
+
+      body::after {
+        content: "";
+        position: absolute;
+        width: 520px;
+        height: 520px;
+        top: -160px;
+        right: -160px;
+        background: radial-gradient(
+          circle,
+          rgba(37, 99, 235, 0.45),
+          transparent 70%
+        );
+        filter: blur(10px);
+        pointer-events: none;
+      }
+
+      .login-box {
+        position: relative;
+        width: 100%;
+        max-width: 380px;
+        background: var(--white);
+        padding: 48px 36px 36px;
+        border-radius: 20px;
+        box-shadow:
+          0 25px 60px rgba(2, 8, 23, 0.45),
+          0 2px 0 rgba(255, 255, 255, 0.6) inset;
+        z-index: 1;
+        animation: rise 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      @keyframes rise {
+        from {
+          opacity: 0;
+          transform: translateY(14px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* signature element: shield badge straddling the card edge, ringed with a slow pulse */
+      .badge {
+        width: 64px;
+        height: 64px;
+        border-radius: 16px;
+        margin: -80px auto 18px;
+        background: linear-gradient(145deg, var(--blue), var(--navy-blue));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 10px 24px rgba(37, 99, 235, 0.45);
+        position: relative;
+      }
+
+      .badge::before {
+        content: "";
+        position: absolute;
+        inset: -8px;
+        border-radius: 20px;
+        border: 1.5px solid rgba(255, 255, 255, 0.35);
+        animation: pulse 2.6s ease-out infinite;
+      }
+
+      @keyframes pulse {
+        0% {
+          transform: scale(0.9);
+          opacity: 0.8;
+        }
+        100% {
+          transform: scale(1.25);
+          opacity: 0;
+        }
+      }
+
+      .badge svg {
+        width: 28px;
+        height: 28px;
+        stroke: var(--white);
+      }
+
+      h1 {
+        text-align: center;
+        font-size: 22px;
+        font-weight: 800;
+        letter-spacing: -0.01em;
+        color: var(--navy-blue);
+      }
+
+      .subtitle {
+        text-align: center;
+        margin-top: 6px;
+        margin-bottom: 28px;
+        color: var(--muted);
+        font-size: 13.5px;
+      }
+
+      label {
+        display: block;
+        margin-bottom: 7px;
+        font-weight: 600;
+        font-size: 13px;
+        color: var(--ink);
+      }
+
+      .field {
+        position: relative;
+        margin-top: 16px;
+      }
+
+      .field svg {
+        position: absolute;
+        left: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 18px;
+        height: 18px;
+        stroke: var(--muted);
+        pointer-events: none;
+        transition: stroke 0.2s;
+      }
+
+      input {
+        width: 100%;
+        padding: 12px 14px 12px 42px;
+        border: 1.5px solid var(--line);
+        border-radius: 10px;
+        font-size: 15px;
+        font-family: inherit;
+        color: var(--ink);
+        outline: none;
+        transition:
+          border-color 0.2s,
+          box-shadow 0.2s;
+      }
+
+      input::placeholder {
+        color: #b6c0cf;
+      }
+
+      input:focus {
+        border-color: var(--blue);
+        box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+      }
+
+      .field:focus-within svg {
+        stroke: var(--blue);
+      }
+
+      .toggle-pass {
+        position: absolute;
+        right: 12px;
+        left: auto;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 18px;
+        height: 18px;
+        cursor: pointer;
+        pointer-events: auto;
+        stroke: var(--muted);
+      }
+
+      .toggle-pass:hover {
+        stroke: var(--blue);
+      }
+
+      .row-between {
+        display: flex;
+        justify-content: flex-end;
+        margin-top: 10px;
+      }
+
+      .row-between a {
+        font-size: 12.5px;
+        color: var(--blue);
+        text-decoration: none;
+        font-weight: 500;
+      }
+
+      .row-between a:hover {
+        text-decoration: underline;
+      }
+
+      button {
+        margin-top: 24px;
+        width: 100%;
+        padding: 13px;
+        background: linear-gradient(135deg, var(--blue), var(--blue-dark));
+        color: var(--white);
+        font-size: 15.5px;
+        font-weight: 700;
+        font-family: inherit;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        letter-spacing: 0.01em;
+        box-shadow: 0 10px 24px rgba(37, 99, 235, 0.35);
+        transition:
+          transform 0.15s ease,
+          box-shadow 0.15s ease,
+          filter 0.15s ease;
+      }
+
+      button:hover {
+        filter: brightness(1.06);
+        transform: translateY(-1px);
+        box-shadow: 0 14px 30px rgba(37, 99, 235, 0.42);
+      }
+
+      button:active {
+        transform: translateY(0);
+      }
+
+      button:disabled {
+        opacity: 0.75;
+        cursor: not-allowed;
+        transform: none;
+      }
+
+      .spinner {
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        border: 2.5px solid rgba(255, 255, 255, 0.4);
+        border-top-color: var(--white);
+        animation: spin 0.7s linear infinite;
+        display: none;
+      }
+
+      button.loading .spinner {
+        display: inline-block;
+      }
+
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      #error {
+        margin-top: 16px;
+        padding: 10px 12px;
+        border-radius: 8px;
+        background: var(--danger-bg);
+        color: var(--danger);
+        text-align: center;
+        font-weight: 600;
+        font-size: 13px;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+      }
+
+      #error.show {
+        display: flex;
+        animation: shake 0.4s ease;
+      }
+
+      @keyframes shake {
+        0%,
+        100% {
+          transform: translateX(0);
+        }
+        25% {
+          transform: translateX(-5px);
+        }
+        75% {
+          transform: translateX(5px);
+        }
+      }
+
+      .footer-note {
+        text-align: center;
+        margin-top: 26px;
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation: none !important;
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="login-box">
+      <div class="badge">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M12 2 4 5v6c0 5 3.4 8.7 8 11 4.6-2.3 8-6 8-11V5l-8-3Z" />
+          <path d="m9 12 2 2 4-4" />
+        </svg>
+      </div>
+
+      <h1>Admin Login</h1>
+      <p class="subtitle">Sign in to manage your dashboard</p>
+
+      <form id="loginForm" novalidate>
+        <label for="username">Username</label>
+        <div class="field">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M20 21a8 8 0 0 0-16 0" />
+            <circle cx="12" cy="7" r="4" />
+          </svg>
+          <input
+            type="text"
+            id="username"
+            placeholder="Enter your username"
+            autocomplete="username"
+            required
+          />
+        </div>
+
+        <label for="password" style="margin-top: 18px">Password</label>
+        <div class="field">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <rect x="3" y="11" width="18" height="10" rx="2" />
+            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+          </svg>
+          <input
+            type="password"
+            id="password"
+            placeholder="Enter your password"
+            autocomplete="current-password"
+            required
+          />
+          <svg
+            class="toggle-pass"
+            id="togglePass"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7Z" />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+        </div>
+
+        <div class="row-between">
+          <a href="#">Forgot password?</a>
+        </div>
+
+        <button type="submit" id="loginBtn">
+          <span class="spinner"></span>
+          <span class="btn-text">Login</span>
+        </button>
+
+        <p id="error"></p>
+      </form>
+
+      <p class="footer-note">
+        Restricted access &middot; authorized personnel only
+      </p>
+    </div>
+
+    <script>
+      const form = document.getElementById("loginForm");
+      const errorEl = document.getElementById("error");
+      const loginBtn = document.getElementById("loginBtn");
+      const btnText = loginBtn.querySelector(".btn-text");
+      const togglePass = document.getElementById("togglePass");
+      const passwordInput = document.getElementById("password");
+
+      togglePass.addEventListener("click", () => {
+        const isHidden = passwordInput.type === "password";
+        passwordInput.type = isHidden ? "text" : "password";
+      });
+
+      function showError(message) {
+        errorEl.textContent = message;
+        errorEl.classList.remove("show");
+        void errorEl.offsetWidth; // restart animation
+        errorEl.classList.add("show");
+      }
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        const username = document.getElementById("username").value;
+        const password = passwordInput.value;
+
+        loginBtn.disabled = true;
+        loginBtn.classList.add("loading");
+        btnText.textContent = "Signing in...";
+
+        try {
+          const response = await fetch("http://localhost:5000/login", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ username, password }),
+          });
+
+          const data = await response.json();
+
+          console.log("Login Response:", data);
+
+          if (data.success) {
+            localStorage.setItem("token", data.token);
+
+            console.log("Token Saved:", localStorage.getItem("token"));
+
+            window.location.href = "admin.html";
+          } else {
+            showError(data.message);
+          }
+        } catch (err) {
+          showError("Unable to reach the server. Please try again.");
+        } finally {
+          loginBtn.disabled = false;
+          loginBtn.classList.remove("loading");
+          btnText.textContent = "Login";
+        }
+      });
+    </script>
+  </body>
+</html>

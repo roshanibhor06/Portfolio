@@ -1,0 +1,2795 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>InboxFlow Admin Dashboard</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      :root {
+        --font-sans: "Inter", system-ui, sans-serif;
+        --font-display: "Plus Jakarta Sans", system-ui, sans-serif;
+        --font-mono: "JetBrains Mono", monospace;
+
+        /* Modern Color Palette */
+        --bg-primary: #f8fafc;
+        --bg-secondary: #ffffff;
+        --bg-sidebar: #0f172a;
+        --bg-sidebar-hover: #1e293b;
+        --sidebar-text: #f1f5f9;
+        --sidebar-text-muted: #94a3b8;
+
+        --border: #e2e8f0;
+        --text-primary: #0f172a;
+        --text-secondary: #475569;
+        --text-muted: #94a3b8;
+
+        --primary: #4f46e5;
+        --primary-hover: #4338ca;
+        --primary-light: #eeebff;
+        --primary-glow: rgba(79, 70, 229, 0.15);
+
+        --success: #10b981;
+        --success-light: #ecfdf5;
+        --warning: #f59e0b;
+        --warning-light: #fefbeb;
+        --danger: #ef4444;
+        --danger-light: #fef2f2;
+        --info: #06b6d4;
+        --info-light: #ecfeff;
+
+        --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+        --shadow-md:
+          0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        --shadow-lg:
+          0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+
+        --radius-sm: 0.375rem;
+        --radius-md: 0.75rem;
+        --radius-lg: 1rem;
+        --radius-xl: 1.5rem;
+        --transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      [data-theme="dark"] {
+        --bg-primary: #090d16;
+        --bg-secondary: #111827;
+        --bg-sidebar: #090d16;
+        --bg-sidebar-hover: #1f2937;
+        --sidebar-text: #f3f4f6;
+        --sidebar-text-muted: #6b7280;
+        --border: #1f2937;
+        --text-primary: #f3f4f6;
+        --text-secondary: #9ca3af;
+        --text-muted: #4b5563;
+        --primary: #6366f1;
+        --primary-hover: #4f46e5;
+        --primary-light: rgba(99, 102, 241, 0.15);
+        --primary-glow: rgba(99, 102, 241, 0.3);
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        font-family: var(--font-sans);
+        background-color: var(--bg-primary);
+        color: var(--text-primary);
+        overflow-x: hidden;
+        transition: background-color 0.3s var(--transition);
+        height: 100vh;
+        display: flex;
+      }
+
+      /* Layout */
+      #app-container {
+        display: flex;
+        width: 100vw;
+        height: 100vh;
+        position: relative;
+      }
+
+      /* Sidebar */
+      aside {
+        width: 260px;
+        background-color: var(--bg-sidebar);
+        color: var(--sidebar-text);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 1.5rem;
+        height: 100%;
+        z-index: 50;
+        transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        flex-shrink: 0;
+      }
+
+      .logo-section {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding-bottom: 2rem;
+        border-bottom: 1px solid var(--bg-sidebar-hover);
+      }
+
+      .logo-icon {
+        background: linear-gradient(135deg, #6366f1, #a855f7);
+        width: 40px;
+        height: 40px;
+        border-radius: var(--radius-md);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: bold;
+        box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+      }
+
+      .logo-title {
+        font-family: var(--font-display);
+        font-weight: 800;
+        font-size: 1.25rem;
+        letter-spacing: -0.025em;
+        background: linear-gradient(to right, #ffffff, #94a3b8);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+
+      nav {
+        margin-top: 2rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        flex-grow: 1;
+      }
+
+      .nav-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.75rem 1rem;
+        border-radius: var(--radius-md);
+        color: var(--sidebar-text-muted);
+        text-decoration: none;
+        font-weight: 500;
+        transition: var(--transition);
+        cursor: pointer;
+      }
+
+      .nav-item:hover,
+      .nav-item.active {
+        background-color: var(--bg-sidebar-hover);
+        color: var(--sidebar-text);
+      }
+
+      .nav-item-left {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+      }
+
+      .nav-badge {
+        background-color: var(--primary);
+        color: white;
+        font-size: 0.75rem;
+        padding: 0.125rem 0.5rem;
+        border-radius: 50px;
+        font-weight: 600;
+      }
+
+      .sidebar-footer {
+        padding-top: 1.5rem;
+        border-top: 1px solid var(--bg-sidebar-hover);
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+      }
+
+      .user-profile {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+      }
+
+      .user-avatar {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        background-color: var(--primary-light);
+        color: var(--primary);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        border: 2px solid rgba(255, 255, 255, 0.1);
+      }
+
+      .user-info {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .user-name {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--sidebar-text);
+      }
+
+      .user-email {
+        font-size: 0.75rem;
+        color: var(--sidebar-text-muted);
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .sync-status {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.75rem;
+        color: var(--sidebar-text-muted);
+      }
+
+      .status-indicator {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        display: inline-block;
+      }
+
+      .status-indicator.offline {
+        background-color: var(--warning);
+        box-shadow: 0 0 8px var(--warning);
+      }
+      .status-indicator.online {
+        background-color: var(--success);
+        box-shadow: 0 0 8px var(--success);
+      }
+
+      /* Main Content Area */
+      main {
+        flex-grow: 1;
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        overflow: hidden;
+        position: relative;
+      }
+
+      /* Header */
+      header {
+        height: 70px;
+        background-color: var(--bg-secondary);
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 2rem;
+        flex-shrink: 0;
+        transition: var(--transition);
+      }
+
+      .header-left {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        flex-grow: 1;
+        max-width: 500px;
+      }
+
+      .menu-toggle {
+        display: none;
+        background: none;
+        border: none;
+        color: var(--text-primary);
+        cursor: pointer;
+      }
+
+      .search-wrapper {
+        position: relative;
+        width: 100%;
+      }
+
+      .search-icon {
+        position: absolute;
+        left: 0.875rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--text-muted);
+        pointer-events: none;
+      }
+
+      .search-input {
+        width: 100%;
+        padding: 0.625rem 1rem 0.625rem 2.5rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        background-color: var(--bg-primary);
+        color: var(--text-primary);
+        font-size: 0.875rem;
+        outline: none;
+        transition: var(--transition);
+      }
+
+      .search-input:focus {
+        border-color: var(--primary);
+        background-color: var(--bg-secondary);
+        box-shadow: 0 0 0 3px var(--primary-glow);
+      }
+
+      .header-right {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        padding: 0.625rem 1.25rem;
+        font-size: 0.875rem;
+        font-weight: 600;
+        border-radius: var(--radius-md);
+        border: none;
+        cursor: pointer;
+        transition: var(--transition);
+      }
+
+      .btn-primary {
+        background-color: var(--primary);
+        color: white;
+      }
+
+      .btn-primary:hover {
+        background-color: var(--primary-hover);
+        box-shadow: 0 4px 12px var(--primary-glow);
+      }
+
+      .btn-secondary {
+        background-color: var(--bg-secondary);
+        color: var(--text-secondary);
+        border: 1px solid var(--border);
+      }
+
+      .btn-secondary:hover {
+        background-color: var(--bg-primary);
+        border-color: var(--text-muted);
+      }
+
+      .btn-icon {
+        padding: 0.625rem;
+        border-radius: var(--radius-md);
+        background-color: transparent;
+        color: var(--text-secondary);
+        border: 1px solid transparent;
+        cursor: pointer;
+        transition: var(--transition);
+      }
+
+      .btn-icon:hover {
+        background-color: var(--bg-primary);
+        color: var(--text-primary);
+        border-color: var(--border);
+      }
+
+      /* Content Scroll Container */
+      .content-area {
+        flex-grow: 1;
+        overflow-y: auto;
+        padding: 1.5rem 2rem;
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+      }
+
+      /* Dashboard Grid Stats */
+      .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 1.25rem;
+      }
+
+      .stat-card {
+        background-color: var(--bg-secondary);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 1.25rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        box-shadow: var(--shadow-sm);
+        transition: var(--transition);
+      }
+
+      .stat-card:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-md);
+        border-color: var(--primary-glow);
+      }
+
+      .stat-info {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+      }
+
+      .stat-label {
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+
+      .stat-value {
+        font-family: var(--font-display);
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--text-primary);
+      }
+
+      .stat-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: var(--radius-md);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .stat-icon.primary {
+        background-color: var(--primary-light);
+        color: var(--primary);
+      }
+      .stat-icon.warning {
+        background-color: var(--warning-light);
+        color: var(--warning);
+      }
+      .stat-icon.success {
+        background-color: var(--success-light);
+        color: var(--success);
+      }
+      .stat-icon.info {
+        background-color: var(--info-light);
+        color: var(--info);
+      }
+
+      /* Dashboard Workspace Split */
+      .workspace {
+        display: flex;
+        background-color: var(--bg-secondary);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-xl);
+        box-shadow: var(--shadow-sm);
+        flex-grow: 1;
+        min-height: 500px;
+        overflow: hidden;
+        transition: var(--transition);
+      }
+
+      /* Left Pane: Messages List */
+      .list-pane {
+        width: 42%;
+        border-right: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        background-color: var(--bg-secondary);
+        transition: var(--transition);
+      }
+
+      .pane-header {
+        padding: 1.25rem;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+      }
+
+      .pane-title-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .pane-title {
+        font-family: var(--font-display);
+        font-size: 1.125rem;
+        font-weight: 700;
+      }
+
+      .filter-bar {
+        display: flex;
+        gap: 0.375rem;
+        overflow-x: auto;
+        padding-bottom: 2px;
+      }
+
+      .filter-pill {
+        padding: 0.375rem 0.75rem;
+        font-size: 0.75rem;
+        font-weight: 600;
+        border-radius: 50px;
+        border: 1px solid var(--border);
+        background-color: var(--bg-primary);
+        color: var(--text-secondary);
+        cursor: pointer;
+        white-space: nowrap;
+        transition: var(--transition);
+      }
+
+      .filter-pill:hover {
+        border-color: var(--text-muted);
+        color: var(--text-primary);
+      }
+
+      .filter-pill.active {
+        background-color: var(--primary);
+        color: white;
+        border-color: var(--primary);
+      }
+
+      .category-filters {
+        display: flex;
+        gap: 0.375rem;
+        overflow-x: auto;
+        padding: 0.5rem 1.25rem;
+        border-bottom: 1px solid var(--border);
+        background-color: var(--bg-primary);
+      }
+
+      .category-pill {
+        padding: 0.25rem 0.625rem;
+        font-size: 0.7rem;
+        font-weight: 500;
+        border-radius: 50px;
+        border: 1px solid transparent;
+        background-color: var(--bg-secondary);
+        color: var(--text-secondary);
+        cursor: pointer;
+        white-space: nowrap;
+        transition: var(--transition);
+      }
+
+      .category-pill.active {
+        background-color: var(--primary-light);
+        color: var(--primary);
+        border-color: var(--primary);
+        font-weight: 600;
+      }
+
+      /* Scrollable Cards Wrapper */
+      .cards-scroll-area {
+        flex-grow: 1;
+        overflow-y: auto;
+        height: 400px;
+      }
+
+      .message-card {
+        padding: 1.25rem;
+        border-bottom: 1px solid var(--border);
+        cursor: pointer;
+        display: flex;
+        gap: 1rem;
+        position: relative;
+        transition: var(--transition);
+      }
+
+      .message-card::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 3px;
+        background-color: var(--primary);
+        opacity: 0;
+        transition: var(--transition);
+      }
+
+      .message-card.unread::before {
+        opacity: 1;
+      }
+
+      .message-card:hover {
+        background-color: var(--bg-primary);
+      }
+
+      .message-card.selected {
+        background-color: var(--primary-light);
+      }
+
+      .card-avatar {
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        color: white;
+        font-family: var(--font-display);
+        flex-shrink: 0;
+        box-shadow: var(--shadow-sm);
+      }
+
+      .card-content {
+        flex-grow: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+      }
+
+      .card-header-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+      }
+
+      .card-name {
+        font-weight: 600;
+        font-size: 0.875rem;
+        color: var(--text-primary);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .card-time {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      .card-email {
+        font-size: 0.75rem;
+        color: var(--text-secondary);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .card-excerpt {
+        font-size: 0.825rem;
+        color: var(--text-secondary);
+        line-height: 1.4;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .card-meta-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-top: 0.5rem;
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.125rem 0.5rem;
+        font-size: 0.7rem;
+        font-weight: 600;
+        border-radius: 50px;
+      }
+
+      .badge-support {
+        background-color: #e0f2fe;
+        color: #0369a1;
+      }
+      .badge-feedback {
+        background-color: #ecfdf5;
+        color: #047857;
+      }
+      .badge-sales {
+        background-color: #fdf2f8;
+        color: #be185d;
+      }
+      .badge-general {
+        background-color: #f1f5f9;
+        color: #475569;
+      }
+      .badge-priority-high {
+        background-color: #fee2e2;
+        color: #b91c1c;
+      }
+      .badge-priority-medium {
+        background-color: #fef3c7;
+        color: #b45309;
+      }
+      .badge-priority-low {
+        background-color: #f0fdf4;
+        color: #15803d;
+      }
+
+      .card-actions {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .star-btn {
+        background: none;
+        border: none;
+        cursor: pointer;
+        color: var(--text-muted);
+        transition: var(--transition);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .star-btn:hover {
+        color: var(--warning);
+        transform: scale(1.1);
+      }
+
+      .star-btn.starred {
+        color: var(--warning);
+      }
+
+      /* Unread Dot */
+      .unread-dot {
+        width: 8px;
+        height: 8px;
+        background-color: var(--primary);
+        border-radius: 50%;
+        display: inline-block;
+      }
+
+      /* Right Pane: Message Details Reading View */
+      .detail-pane {
+        width: 58%;
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        background-color: var(--bg-secondary);
+        transition: var(--transition);
+      }
+
+      .detail-empty-state {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 1.25rem;
+        height: 100%;
+        color: var(--text-secondary);
+        padding: 3rem;
+        text-align: center;
+      }
+
+      .detail-empty-icon {
+        color: var(--text-muted);
+        opacity: 0.5;
+        animation: pulse 2s infinite ease-in-out;
+      }
+
+      @keyframes pulse {
+        0%,
+        100% {
+          transform: scale(1);
+          opacity: 0.5;
+        }
+        50% {
+          transform: scale(1.05);
+          opacity: 0.7;
+        }
+      }
+
+      .detail-header {
+        padding: 1.5rem;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 1rem;
+      }
+
+      .detail-header-left {
+        display: flex;
+        gap: 1rem;
+        align-items: center;
+      }
+
+      .detail-avatar {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 1.125rem;
+        color: white;
+      }
+
+      .detail-sender-info {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+      }
+
+      .detail-sender-name {
+        font-family: var(--font-display);
+        font-weight: 700;
+        font-size: 1.125rem;
+      }
+
+      .detail-sender-email {
+        font-size: 0.825rem;
+        color: var(--text-secondary);
+      }
+
+      .detail-header-right {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .detail-body {
+        padding: 1.5rem;
+        flex-grow: 1;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+      }
+
+      .detail-meta-pills {
+        display: flex;
+        gap: 0.5rem;
+        align-items: center;
+      }
+
+      .detail-text-content {
+        font-size: 0.95rem;
+        color: var(--text-primary);
+        line-height: 1.6;
+        white-space: pre-line;
+        background-color: var(--bg-primary);
+        padding: 1.5rem;
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--border);
+      }
+
+      /* Thread / Reply log bubble */
+      .reply-thread-section {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        margin-top: 1rem;
+      }
+
+      .thread-title {
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: var(--text-muted);
+        letter-spacing: 0.05em;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .thread-title::after {
+        content: "";
+        flex-grow: 1;
+        height: 1px;
+        background-color: var(--border);
+      }
+
+      .reply-bubble {
+        align-self: flex-end;
+        background-color: var(--primary-light);
+        border: 1px solid rgba(79, 70, 229, 0.1);
+        border-radius: var(--radius-lg) var(--radius-lg) 0 var(--radius-lg);
+        padding: 1rem 1.25rem;
+        max-width: 85%;
+        display: flex;
+        flex-direction: column;
+        gap: 0.375rem;
+        box-shadow: var(--shadow-sm);
+        animation: slideInUp 0.25s ease-out;
+      }
+
+      @keyframes slideInUp {
+        from {
+          transform: translateY(10px);
+          opacity: 0;
+        }
+        to {
+          transform: translateY(0);
+          opacity: 1;
+        }
+      }
+
+      .reply-bubble-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1rem;
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: var(--primary);
+      }
+
+      .reply-bubble-time {
+        color: var(--text-muted);
+        font-weight: 400;
+      }
+
+      .reply-bubble-text {
+        font-size: 0.875rem;
+        color: var(--text-primary);
+        line-height: 1.5;
+        white-space: pre-line;
+      }
+
+      /* Quick Response Form */
+      .reply-composer-section {
+        padding: 1.25rem 1.5rem;
+        border-top: 1px solid var(--border);
+        background-color: var(--bg-primary);
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+      }
+
+      .quick-templates {
+        display: flex;
+        gap: 0.5rem;
+        overflow-x: auto;
+        padding-bottom: 2px;
+      }
+
+      .template-chip {
+        padding: 0.375rem 0.75rem;
+        font-size: 0.75rem;
+        font-weight: 500;
+        border-radius: 50px;
+        background-color: var(--bg-secondary);
+        border: 1px solid var(--border);
+        color: var(--text-secondary);
+        cursor: pointer;
+        white-space: nowrap;
+        transition: var(--transition);
+      }
+
+      .template-chip:hover {
+        border-color: var(--primary);
+        color: var(--primary);
+      }
+
+      .composer-textarea-wrapper {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+      }
+
+      .composer-textarea {
+        width: 100%;
+        min-height: 80px;
+        max-height: 150px;
+        padding: 0.875rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        background-color: var(--bg-secondary);
+        color: var(--text-primary);
+        font-size: 0.875rem;
+        font-family: inherit;
+        outline: none;
+        resize: vertical;
+        transition: var(--transition);
+      }
+
+      .composer-textarea:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px var(--primary-glow);
+      }
+
+      .composer-actions {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 0.75rem;
+      }
+
+      /* Modals */
+      .modal-overlay {
+        position: fixed;
+        inset: 0;
+        background-color: rgba(15, 23, 42, 0.6);
+        backdrop-filter: blur(4px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 100;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.25s ease;
+      }
+
+      .modal-overlay.open {
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      .modal-container {
+        background-color: var(--bg-secondary);
+        border-radius: var(--radius-xl);
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow-lg);
+        width: 100%;
+        max-width: 550px;
+        max-height: 90vh;
+        overflow-y: auto;
+        transform: scale(0.95);
+        transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      .modal-overlay.open .modal-container {
+        transform: scale(1);
+      }
+
+      .modal-header {
+        padding: 1.5rem;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .modal-title {
+        font-family: var(--font-display);
+        font-size: 1.25rem;
+        font-weight: 700;
+      }
+
+      .modal-body {
+        padding: 1.5rem;
+        display: flex;
+        flex-direction: column;
+        gap: 1.25rem;
+      }
+
+      .modal-footer {
+        padding: 1.25rem 1.5rem;
+        border-top: 1px solid var(--border);
+        display: flex;
+        justify-content: flex-end;
+        gap: 0.75rem;
+        background-color: var(--bg-primary);
+        border-radius: 0 0 var(--radius-xl) var(--radius-xl);
+      }
+
+      .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 0.375rem;
+      }
+
+      .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+      }
+
+      label {
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+        text-transform: uppercase;
+        letter-spacing: 0.025em;
+      }
+
+      .form-control {
+        width: 100%;
+        padding: 0.625rem 0.875rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        background-color: var(--bg-secondary);
+        color: var(--text-primary);
+        font-size: 0.875rem;
+        outline: none;
+        transition: var(--transition);
+      }
+
+      .form-control:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px var(--primary-glow);
+      }
+
+      textarea.form-control {
+        min-height: 100px;
+        resize: vertical;
+        font-family: inherit;
+      }
+
+      /* Toast Notification */
+      .toast-container {
+        position: fixed;
+        bottom: 1.5rem;
+        right: 1.5rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        z-index: 1000;
+        pointer-events: none;
+      }
+
+      .toast {
+        background-color: var(--bg-sidebar);
+        color: var(--sidebar-text);
+        padding: 0.875rem 1.25rem;
+        border-radius: var(--radius-md);
+        box-shadow: var(--shadow-lg);
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        font-size: 0.875rem;
+        font-weight: 500;
+        pointer-events: auto;
+        transform: translateY(20px);
+        opacity: 0;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      .toast.show {
+        transform: translateY(0);
+        opacity: 1;
+      }
+
+      .toast-icon-success {
+        color: var(--success);
+      }
+      .toast-icon-info {
+        color: #6366f1;
+      }
+
+      /* Export Raw Code view drawer */
+      #export-drawer {
+        position: fixed;
+        top: 0;
+        right: -600px;
+        width: 100%;
+        max-width: 550px;
+        height: 100vh;
+        background-color: var(--bg-secondary);
+        border-left: 1px solid var(--border);
+        box-shadow: var(--shadow-lg);
+        z-index: 150;
+        transition: right 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        display: flex;
+        flex-direction: column;
+      }
+
+      #export-drawer.open {
+        right: 0;
+      }
+
+      .drawer-header {
+        padding: 1.5rem;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .drawer-body {
+        padding: 1.5rem;
+        flex-grow: 1;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+      }
+
+      .code-container {
+        flex-grow: 1;
+        background-color: #0f172a;
+        color: #f1f5f9;
+        border-radius: var(--radius-lg);
+        padding: 1rem;
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        overflow: auto;
+        white-space: pre;
+        border: 1px solid #1e293b;
+      }
+
+      .mobile-back-btn {
+        display: none;
+        background: none;
+        border: none;
+        cursor: pointer;
+        color: var(--text-secondary);
+        align-items: center;
+        gap: 0.25rem;
+        font-size: 0.875rem;
+        font-weight: 600;
+      }
+
+      /* Responsive Layouts */
+      @media (max-width: 1024px) {
+        .list-pane {
+          width: 45%;
+        }
+        .detail-pane {
+          width: 55%;
+        }
+      }
+
+      @media (max-width: 768px) {
+        aside {
+          position: fixed;
+          left: -260px;
+          top: 0;
+          bottom: 0;
+          transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        aside.open {
+          transform: translateX(260px);
+        }
+
+        .menu-toggle {
+          display: block;
+        }
+
+        .stats-grid {
+          grid-template-columns: 1fr 1fr;
+        }
+
+        /* Two pane split mobile toggle view */
+        .workspace {
+          position: relative;
+          min-height: 450px;
+        }
+
+        .list-pane {
+          width: 100%;
+          display: flex;
+        }
+
+        .detail-pane {
+          position: absolute;
+          inset: 0;
+          width: 100%;
+          z-index: 10;
+          display: none; /* Controlled by JavaScript details display */
+          background-color: var(--bg-secondary);
+        }
+
+        .detail-pane.open {
+          display: flex;
+        }
+
+        .mobile-back-btn {
+          display: flex;
+        }
+      }
+
+      @media (max-width: 480px) {
+        .stats-grid {
+          grid-template-columns: 1fr;
+        }
+
+        header {
+          padding: 0 1rem;
+        }
+
+        .content-area {
+          padding: 1rem;
+        }
+
+        .form-row {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app-container">
+      <!-- Collapsible Sidebar -->
+      <aside id="sidebar">
+        <div>
+          <div class="logo-section">
+            <div class="logo-icon">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <rect width="20" height="16" x="2" y="4" rx="2" />
+                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+              </svg>
+            </div>
+            <span class="logo-title">InboxFlow</span>
+          </div>
+
+          <nav>
+            <div class="nav-item active">
+              <div class="nav-item-left">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <rect width="7" height="9" x="3" y="3" rx="1" />
+                  <rect width="7" height="5" x="14" y="3" rx="1" />
+                  <rect width="7" height="9" x="14" y="12" rx="1" />
+                  <rect width="7" height="5" x="3" y="16" rx="1" />
+                </svg>
+                <span>Dashboard</span>
+              </div>
+            </div>
+            <div class="nav-item">
+              <div class="nav-item-left">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path
+                    d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"
+                  />
+                </svg>
+                <span>All Messages</span>
+              </div>
+              <span class="nav-badge" id="sidebar-inbox-badge">0</span>
+            </div>
+          </nav>
+        </div>
+
+        <div class="sidebar-footer">
+          <div class="sync-status" id="sync-status-container">
+            <span class="status-indicator offline" id="sync-dot"></span>
+            <span id="sync-text">Loading...</span>
+          </div>
+          <div class="user-profile">
+            <div class="user-avatar">RB</div>
+            <div class="user-info">
+              <div class="user-name">Roshani Bhor</div>
+              <div class="user-email">roshanipbhor@gmail.com</div>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Panel -->
+      <main>
+        <!-- Header -->
+        <header>
+          <div class="header-left">
+            <button
+              class="menu-toggle"
+              id="hamburger-btn"
+              aria-label="Toggle Sidebar"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <line x1="4" x2="20" y1="12" y2="12" />
+                <line x1="4" x2="20" y1="6" y2="6" />
+                <line x1="4" x2="20" y1="18" y2="18" />
+              </svg>
+            </button>
+
+            <div class="search-wrapper">
+              <svg
+                class="search-icon"
+                xmlns="http://www.w3.org/2000/svg"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <circle cx="11" cy="11" r="8" />
+                <path d="m21 21-4.3-4.3" />
+              </svg>
+              <input
+                type="text"
+                class="search-input"
+                id="search-input"
+                placeholder="Search sender, email, or content..."
+              />
+            </div>
+          </div>
+
+          <div class="header-right">
+            <button class="btn-icon" id="theme-toggle-btn" title="Toggle Theme">
+              <svg
+                id="theme-sun-icon"
+                xmlns="http://www.w3.org/2000/svg"
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                style="display: none"
+              >
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2" />
+                <path d="M12 20v2" />
+                <path d="m4.93 4.93 1.41 1.41" />
+                <path d="m17.66 17.66 1.41 1.41" />
+                <path d="M2 12h2" />
+                <path d="M20 12h2" />
+                <path d="m6.34 17.66-1.41 1.41" />
+                <path d="m19.07 4.93-1.41 1.41" />
+              </svg>
+              <svg
+                id="theme-moon-icon"
+                xmlns="http://www.w3.org/2000/svg"
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+              </svg>
+            </button>
+            <button
+              id="logout-btn"
+              class="btn btn-secondary"
+              title="View Source HTML"
+            >
+              Logout
+            </button>
+            <button
+              class="btn btn-secondary"
+              id="export-code-btn"
+              title="View Source HTML"
+            >
+              Export HTML
+            </button>
+            <button class="btn btn-primary" id="compose-btn">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M5 12h14" />
+                <path d="M12 5v14" />
+              </svg>
+              Compose
+            </button>
+          </div>
+        </header>
+
+        <!-- Main Workspace Scroll area -->
+        <div class="content-area">
+          <!-- Metrics Cards Row -->
+          <section class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-info">
+                <span class="stat-label">Total Inbox</span>
+                <span class="stat-value" id="stat-total">0</span>
+              </div>
+              <div class="stat-icon primary">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path
+                    d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"
+                  />
+                  <polyline points="22,6 12,13 2,6" />
+                </svg>
+              </div>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-info">
+                <span class="stat-label">Unread</span>
+                <span class="stat-value" id="stat-unread">0</span>
+              </div>
+              <div class="stat-icon warning">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path
+                    d="M22 10.5V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v12c0 1.1.9 2 2 2h11.5"
+                  />
+                  <path d="m2 7 8 5 8-5" />
+                  <circle cx="18" cy="18" r="3" />
+                  <path d="m18 16.5.01 1.5 1 1" />
+                </svg>
+              </div>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-info">
+                <span class="stat-label">Starred</span>
+                <span class="stat-value" id="stat-starred">0</span>
+              </div>
+              <div class="stat-icon success">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <polygon
+                    points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"
+                  />
+                </svg>
+              </div>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-info">
+                <span class="stat-label">Reply Rate</span>
+                <span class="stat-value" id="stat-rate">0%</span>
+              </div>
+              <div class="stat-icon info">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path
+                    d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"
+                  />
+                  <path d="m9 12 2 2 4-4" />
+                </svg>
+              </div>
+            </div>
+          </section>
+
+          <!-- Core Workspace Section -->
+          <section class="workspace">
+            <!-- Messages List Column (Left) -->
+            <div class="list-pane" id="list-pane">
+              <div class="pane-header">
+                <div class="pane-title-row">
+                  <h2 class="pane-title">Messages Inbox</h2>
+                  <select
+                    id="priority-filter"
+                    class="form-control"
+                    style="
+                      width: auto;
+                      padding: 0.25rem 1.75rem 0.25rem 0.5rem;
+                      font-size: 0.75rem;
+                      border-radius: 50px;
+                    "
+                  >
+                    <option value="all">All Priorities</option>
+                    <option value="High">🔴 High</option>
+                    <option value="Medium">🟡 Medium</option>
+                    <option value="Low">🟢 Low</option>
+                  </select>
+                </div>
+
+                <div class="filter-bar">
+                  <button class="filter-pill active" data-tab="all">
+                    All Messages
+                  </button>
+                  <button class="filter-pill" data-tab="unread">Unread</button>
+                  <button class="filter-pill" data-tab="starred">
+                    Starred
+                  </button>
+                </div>
+              </div>
+
+              <!-- Categories Pill row -->
+              <div class="category-filters">
+                <button class="category-pill active" data-cat="all">
+                  All Categories
+                </button>
+                <button class="category-pill" data-cat="Support">
+                  Support
+                </button>
+                <button class="category-pill" data-cat="Feedback">
+                  Feedback
+                </button>
+                <button class="category-pill" data-cat="Sales">Sales</button>
+                <button class="category-pill" data-cat="General">
+                  General
+                </button>
+              </div>
+
+              <!-- Message Cards Scroll container -->
+              <div class="cards-scroll-area" id="messages-container">
+                <!-- Javascript will insert cards here -->
+              </div>
+            </div>
+
+            <!-- Message Detail Pane Column (Right) -->
+            <div class="detail-pane" id="detail-pane">
+              <div class="detail-empty-state" id="detail-empty-state">
+                <div class="detail-empty-icon">
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="48"
+                    height="48"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M12 20h9" />
+                    <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
+                  </svg>
+                </div>
+                <h3>No Message Selected</h3>
+                <p>
+                  Select a message from the list pane to view its full email and
+                  reply trail.
+                </p>
+              </div>
+
+              <div
+                id="detail-active-view"
+                style="display: none; flex-direction: column; height: 100%"
+              >
+                <!-- Detail Header -->
+                <div class="detail-header">
+                  <div class="detail-header-left">
+                    <button class="mobile-back-btn" id="mobile-back-btn">
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="16"
+                        height="16"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2.5"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      >
+                        <line x1="19" x2="5" y1="12" y2="12" />
+                        <polyline points="12 19 5 12 12 5" />
+                      </svg>
+                      Back
+                    </button>
+                    <div class="detail-avatar" id="detail-avatar">JD</div>
+                    <div class="detail-sender-info">
+                      <div class="detail-sender-name" id="detail-sender-name">
+                        Sarah Jenkins
+                      </div>
+                      <div class="detail-sender-email" id="detail-sender-email">
+                        sarah.j@techstart.io
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="detail-header-right">
+                    <button
+                      class="btn-icon"
+                      id="detail-star-btn"
+                      title="Star Message"
+                    >
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="18"
+                        height="18"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      >
+                        <polygon
+                          points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"
+                        />
+                      </svg>
+                    </button>
+                    <button
+                      class="btn-icon"
+                      id="detail-unread-btn"
+                      title="Mark as Unread"
+                    >
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="18"
+                        height="18"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      >
+                        <path
+                          d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"
+                        />
+                        <polyline points="22,6 12,13 2,6" />
+                      </svg>
+                    </button>
+                    <button
+                      class="btn-icon"
+                      id="detail-delete-btn"
+                      title="Delete Message"
+                      style="color: var(--danger)"
+                    >
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="18"
+                        height="18"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      >
+                        <path d="M3 6h18" />
+                        <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+                        <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Detail Body Text area -->
+                <div class="detail-body">
+                  <div class="detail-meta-pills">
+                    <span class="badge" id="detail-category-badge"
+                      >Support</span
+                    >
+                    <span class="badge" id="detail-priority-badge"
+                      >🔴 High</span
+                    >
+                    <span
+                      class="card-time"
+                      id="detail-time-stamp"
+                      style="margin-left: auto"
+                      >Received 10 mins ago</span
+                    >
+                  </div>
+
+                  <div class="detail-text-content" id="detail-message-body">
+                    Message body contents go here...
+                  </div>
+
+                  <!-- Dynamic Conversation / Reply threads -->
+                  <div
+                    class="reply-thread-section"
+                    id="reply-thread-section"
+                    style="display: none"
+                  >
+                    <div class="thread-title">Conversation History</div>
+                    <div
+                      id="replies-container"
+                      style="
+                        display: flex;
+                        flex-direction: column;
+                        gap: 0.75rem;
+                      "
+                    >
+                      <!-- Javascript inserts thread items here -->
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Response Composer Area -->
+                <div class="reply-composer-section">
+                  <div class="quick-templates">
+                    <button
+                      class="template-chip"
+                      data-text="Thank you for your message. We have received it and will look into this as soon as possible."
+                    >
+                      Acknowledge Receipt
+                    </button>
+                    <button
+                      class="template-chip"
+                      data-text="Your support ticket has been escalated to our engineering team. We expect a resolution within 2 hours."
+                    >
+                      Escalate Ticket
+                    </button>
+                    <button
+                      class="template-chip"
+                      data-text="Can you please provide more detailed steps to reproduce this issue, or paste any console logs?"
+                    >
+                      Ask for Diagnostics
+                    </button>
+                  </div>
+
+                  <div class="composer-textarea-wrapper">
+                    <textarea
+                      class="composer-textarea"
+                      id="composer-reply-input"
+                      placeholder="Type a professional response..."
+                    ></textarea>
+                    <div class="composer-actions">
+                      <button class="btn btn-primary" id="send-reply-btn">
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          width="16"
+                          height="16"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        >
+                          <line x1="22" x2="11" y1="2" y2="13" />
+                          <polygon points="22 2 15 22 11 13 2 9 22 2" />
+                        </svg>
+                        Send Reply
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </main>
+
+      <!-- Compose Modal -->
+      <div class="modal-overlay" id="compose-modal">
+        <div class="modal-container">
+          <div class="modal-header">
+            <h3 class="modal-title">New Contact Message</h3>
+            <button class="btn-icon" id="close-compose-btn">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <line x1="18" x2="6" y1="6" y2="18" />
+                <line x1="6" x2="18" y1="6" y2="18" />
+              </svg>
+            </button>
+          </div>
+          <form id="compose-form">
+            <div class="modal-body">
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="comp-name">Sender Name</label>
+                  <input
+                    type="text"
+                    id="comp-name"
+                    class="form-control"
+                    placeholder="Sarah Jenkins"
+                    required
+                  />
+                </div>
+                <div class="form-group">
+                  <label for="comp-email">Email Address</label>
+                  <input
+                    type="email"
+                    id="comp-email"
+                    class="form-control"
+                    placeholder="sarah@example.com"
+                    required
+                  />
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="comp-category">Category</label>
+                  <select id="comp-category" class="form-control">
+                    <option value="Support">Support</option>
+                    <option value="Feedback">Feedback</option>
+                    <option value="Sales">Sales</option>
+                    <option value="General">General</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="comp-priority">Priority</label>
+                  <select id="comp-priority" class="form-control">
+                    <option value="High">🔴 High</option>
+                    <option value="Medium" selected>🟡 Medium</option>
+                    <option value="Low">🟢 Low</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="comp-message">Message Body</label>
+                <textarea
+                  id="comp-message"
+                  class="form-control"
+                  placeholder="Describe the message..."
+                  required
+                ></textarea>
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button
+                type="button"
+                class="btn btn-secondary"
+                id="cancel-compose-btn"
+              >
+                Cancel
+              </button>
+              <button type="submit" class="btn btn-primary">Add Message</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Export Drawer code reader -->
+      <div id="export-drawer">
+        <div class="drawer-header">
+          <h3 class="modal-title">Export Single HTML Source</h3>
+          <button class="btn-icon" id="close-drawer-btn">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <line x1="18" x2="6" y1="6" y2="18" />
+              <line x1="6" x2="18" y1="6" y2="18" />
+            </svg>
+          </button>
+        </div>
+        <div class="drawer-body">
+          <p
+            style="
+              font-size: 0.85rem;
+              color: var(--text-secondary);
+              line-height: 1.4;
+            "
+          >
+            This is a fully self-contained, responsive dashboard featuring
+            embedded CSS and JavaScript. Perfect for offline usage or embedding
+            in custom static stacks.
+          </p>
+          <button
+            class="btn btn-primary"
+            id="copy-source-btn"
+            style="align-self: flex-start; margin-bottom: 0.5rem"
+          >
+            Copy HTML Code
+          </button>
+          <div class="code-container" id="code-box">Loading source code...</div>
+        </div>
+      </div>
+
+      <!-- Toast Alerts Container -->
+      <div class="toast-container" id="toast-container"></div>
+    </div>
+
+    <!-- Script layer implementing real-time filters and operations -->
+    <script>
+      // Global Data Store State
+      let messages = [];
+      let selectedMessageId = null;
+      let currentTab = "all";
+      let currentCategory = "all";
+      let currentPriority = "all";
+      let searchQuery = "";
+      const token = localStorage.getItem("token");
+
+      console.log("Token in admin:", token);
+      if (!token) {
+        window.location.href = "login.html";
+      }
+
+      const API_URL = "http://localhost:5000/messages";
+
+      // Common Authorization Header
+      const authHeaders = {
+        Authorization: "Bearer " + token,
+        "Content-Type": "application/json",
+      };
+      const LOCAL_STORAGE_KEY = "inboxflow_messages";
+      const AVATAR_GRADIENTS = [
+        "linear-gradient(135deg, #f59e0b, #d97706)" /* Amber */,
+        "linear-gradient(135deg, #3b82f6, #1d4ed8)" /* Blue */,
+        "linear-gradient(135deg, #10b981, #047857)" /* Emerald */,
+        "linear-gradient(135deg, #ec4899, #be185d)" /* Pink */,
+        "linear-gradient(135deg, #6366f1, #4338ca)" /* Indigo */,
+        "linear-gradient(135deg, #f43f5e, #be123c)" /* Rose */,
+      ];
+
+      // Pre-seeded professional messages
+      const SEEDED_MESSAGES = [
+        {
+          id: "msg-1",
+          name: "Sarah Jenkins",
+          email: "sarah.j@techstart.io",
+          message:
+            "URGENT: API integration issue on v2 endpoint. We are seeing intermittent 500 server response errors on our live checkout staging environment. This is blocking our core deployment schedule scheduled for this Friday. Can you verify if there is an active service outage or if our access token has been rate-limited?\n\nAppreciate your prompt feedback.",
+          category: "Support",
+          priority: "High",
+          status: "unread",
+          timestamp: "10 mins ago",
+          starred: true,
+          replies: [],
+        },
+        {
+          id: "msg-2",
+          name: "David Miller",
+          email: "david.miller@designhub.co",
+          message:
+            "Just wanted to send over some quick feedback on the newly shipped admin workspace layouts. First of all, the micro-interactions, layout density, and theme variables look absolutely premium! It's super fast. One small point - on medium sized screens, the priority selector stretches a little too wide in the list. Excited for the roadmap!",
+          category: "Feedback",
+          priority: "Medium",
+          status: "read",
+          timestamp: "2 hours ago",
+          starred: false,
+          replies: [
+            {
+              author: "Roshani Bhor (Support)",
+              time: "1 hour ago",
+              text: "Hey David! Thanks for the excellent feedback. We really appreciate the design love. I will pass the medium-screen layout bug directly to our CSS developer - that should be an easy patch. Thanks for catching it!",
+            },
+          ],
+        },
+        {
+          id: "msg-3",
+          name: "Elena Rostova",
+          email: "elena.rostova@globalcorp.com",
+          message:
+            "Greetings. I am representing the procurement department of GlobalCorp. We are actively reviewing your communication suites for potential onboarding of 180 enterprise accounts. Could we set up a 15-minute product overview call next Tuesday at 3 PM EST? Additionally, do you provide customized SLAs or volume-based pricing structures for enterprise level licenses?\n\nSincerely,\nElena Rostova",
+          category: "Sales",
+          priority: "High",
+          status: "read",
+          timestamp: "Yesterday",
+          starred: true,
+          replies: [],
+        },
+        {
+          id: "msg-4",
+          name: "Marcus Aurelius",
+          email: "marcus@philosophia.org",
+          message:
+            "Quick question on API rate limits. I couldn't find a definitive number in the current portal documentation. Is the standard developer quota limited to 60 requests per minute or is that shared? We're testing a low-throughput background service and want to prevent transient error codes.",
+          category: "General",
+          priority: "Low",
+          status: "unread",
+          timestamp: "2 days ago",
+          starred: false,
+          replies: [],
+        },
+        {
+          id: "msg-5",
+          name: "Sophia Wang",
+          email: "sophia.wang@marketingpro.com",
+          message:
+            "We're hosting a digital product summit next month and love the visual aesthetics of InboxFlow! We would be thrilled to feature your designer or lead engineer on a brief 10-minute panel talking about 'Aesthetics in Admin Interfaces'. Let us know if you're open to co-marketing sponsorships or speaking opportunities.",
+          category: "Sales",
+          priority: "Medium",
+          status: "read",
+          timestamp: "4 days ago",
+          starred: false,
+          replies: [],
+        },
+      ];
+
+      // Local Storage and server fetch handling
+      async function initData() {
+        showSyncIndicator("connecting", "Connecting...");
+
+        try {
+          // Attempt Fetch from real backend
+          const response = await fetch(API_URL, {
+            headers: authHeaders,
+          });
+          if (response.status === 401) {
+            localStorage.removeItem("token");
+
+            window.location.href = "login.html";
+
+            return;
+          }
+          if (response.ok) {
+            const serverData = await response.json();
+            if (Array.isArray(serverData) && serverData.length > 0) {
+              // Map server data fields to include required states if missing
+              messages = serverData.map((m, idx) => ({
+                id: m.id || `srv-${idx}-${Date.now()}`,
+                name: m.name || "Anonymous",
+                email: m.email || "no-email@server.com",
+                message: m.message || "",
+                category: m.category || "General",
+                priority: m.priority || "Medium",
+                status: m.status || "unread",
+                timestamp: m.timestamp || "Just now",
+                starred: m.starred || false,
+                replies: m.replies || [],
+              }));
+              localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(messages));
+              showSyncIndicator("online", "Connected to Server");
+              showToast("Synced with messages server!", "success");
+              renderDashboard();
+              return;
+            }
+          }
+        } catch (error) {
+          console.warn(
+            "Localhost backend server not detected, using browser offline persistence.",
+          );
+        }
+
+        // Fallback: Local Storage
+        const localCached = localStorage.getItem(LOCAL_STORAGE_KEY);
+        if (localCached) {
+          messages = JSON.parse(localCached);
+        } else {
+          // Seed initial data
+          messages = SEEDED_MESSAGES;
+          localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(messages));
+        }
+
+        showSyncIndicator("offline", "Offline Storage Mode");
+        renderDashboard();
+      }
+
+      function showSyncIndicator(type, label) {
+        const dot = document.getElementById("sync-dot");
+        const text = document.getElementById("sync-text");
+
+        dot.className = `status-indicator ${type === "online" ? "online" : "offline"}`;
+        text.innerText = label;
+      }
+
+      function saveToLocalStorage() {
+        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(messages));
+      }
+
+      // Dynamic Metrics and Rendering
+      function renderDashboard() {
+        calculateStats();
+        renderList();
+        renderActiveDetails();
+      }
+
+      function calculateStats() {
+        const total = messages.length;
+        const unread = messages.filter((m) => m.status === "unread").length;
+        const starred = messages.filter((m) => m.starred).length;
+
+        // Reply Rate: percent of messages with replies
+        const repliedCount = messages.filter(
+          (m) => m.replies && m.replies.length > 0,
+        ).length;
+        const rate = total > 0 ? Math.round((repliedCount / total) * 100) : 0;
+
+        document.getElementById("stat-total").innerText = total;
+        document.getElementById("stat-unread").innerText = unread;
+        document.getElementById("stat-starred").innerText = starred;
+        document.getElementById("stat-rate").innerText = `${rate}%`;
+        document.getElementById("sidebar-inbox-badge").innerText = unread;
+      }
+
+      function getAvatarColor(name) {
+        let sum = 0;
+        for (let i = 0; i < name.length; i++) {
+          sum += name.charCodeAt(i);
+        }
+        return AVATAR_GRADIENTS[sum % AVATAR_GRADIENTS.length];
+      }
+
+      function getInitials(name) {
+        const parts = name.split(" ");
+        if (parts.length >= 2) {
+          return (parts[0][0] + parts[1][0]).toUpperCase();
+        }
+        return name.slice(0, 2).toUpperCase();
+      }
+
+      function renderList() {
+        const container = document.getElementById("messages-container");
+        container.innerHTML = "";
+
+        // Filter & Search application
+        const filtered = messages.filter((msg) => {
+          // Tab filters
+          if (currentTab === "unread" && msg.status !== "unread") return false;
+          if (currentTab === "starred" && !msg.starred) return false;
+
+          // Category filter
+          if (currentCategory !== "all" && msg.category !== currentCategory)
+            return false;
+
+          // Priority filter
+          if (currentPriority !== "all" && msg.priority !== currentPriority)
+            return false;
+
+          // Search match
+          if (searchQuery) {
+            const query = searchQuery.toLowerCase();
+            const matchName = msg.name.toLowerCase().includes(query);
+            const matchEmail = msg.email.toLowerCase().includes(query);
+            const matchBody = msg.message.toLowerCase().includes(query);
+            return matchName || matchEmail || matchBody;
+          }
+
+          return true;
+        });
+
+        if (filtered.length === 0) {
+          container.innerHTML = `
+            <div style="text-align: center; padding: 3rem 1rem; color: var(--text-secondary);">
+              <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--text-muted); opacity:0.5; margin-bottom:0.75rem;"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+              <p style="font-size:0.875rem; font-weight:500;">No matching messages</p>
+              <p style="font-size:0.75rem; color: var(--text-muted); margin-top:0.25rem;">Try modifying your search or filters.</p>
+            </div>
+          `;
+          return;
+        }
+
+        filtered.forEach((msg) => {
+          const card = document.createElement("div");
+          card.className = `message-card ${msg.status === "unread" ? "unread" : ""} ${selectedMessageId === msg.id ? "selected" : ""}`;
+          card.id = `card-${msg.id}`;
+          card.onclick = () => selectMessage(msg.id);
+
+          const gradient = getAvatarColor(msg.name);
+          const initials = getInitials(msg.name);
+          const excerpt = msg.message.replace(/\n/g, " ");
+
+          card.innerHTML = `
+            <div class="card-avatar" style="background: ${gradient};">${initials}</div>
+            <div class="card-content">
+              <div class="card-header-row">
+                <span class="card-name">${msg.name}</span>
+                <span class="card-time">${msg.timestamp}</span>
+              </div>
+              <div class="card-email">${msg.email}</div>
+              <div class="card-excerpt">${excerpt}</div>
+              
+              <div class="card-meta-row">
+                <div>
+                  <span class="badge badge-${msg.category.toLowerCase()}">${msg.category}</span>
+                  <span class="badge badge-priority-${msg.priority.toLowerCase()}">${msg.priority}</span>
+                </div>
+                
+                <div class="card-actions">
+                  ${msg.status === "unread" ? '<span class="unread-dot"></span>' : ""}
+                  <button class="star-btn ${msg.starred ? "starred" : ""}" onclick="toggleStar(event, '${msg.id}')">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="${msg.starred ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+          `;
+          container.appendChild(card);
+        });
+      }
+
+      function renderActiveDetails() {
+        const emptyState = document.getElementById("detail-empty-state");
+        const activeView = document.getElementById("detail-active-view");
+
+        if (!selectedMessageId) {
+          emptyState.style.display = "flex";
+          activeView.style.display = "none";
+          document.getElementById("detail-pane").classList.remove("open");
+          return;
+        }
+
+        const msg = messages.find((m) => m.id === selectedMessageId);
+        if (!msg) {
+          selectedMessageId = null;
+          renderActiveDetails();
+          return;
+        }
+
+        emptyState.style.display = "none";
+        activeView.style.display = "flex";
+        document.getElementById("detail-pane").classList.add("open");
+
+        // Populate detail elements
+        document.getElementById("detail-sender-name").innerText = msg.name;
+        document.getElementById("detail-sender-email").innerText = msg.email;
+        document.getElementById("detail-time-stamp").innerText =
+          `Received ${msg.timestamp}`;
+        document.getElementById("detail-message-body").innerText = msg.message;
+
+        const avatar = document.getElementById("detail-avatar");
+        avatar.innerText = getInitials(msg.name);
+        avatar.style.background = getAvatarColor(msg.name);
+
+        // Star button state
+        const detailStarBtn = document.getElementById("detail-star-btn");
+        if (msg.starred) {
+          detailStarBtn.classList.add("starred");
+          detailStarBtn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`;
+        } else {
+          detailStarBtn.classList.remove("starred");
+          detailStarBtn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`;
+        }
+
+        // Unread button configuration
+        const unreadBtn = document.getElementById("detail-unread-btn");
+        if (msg.status === "unread") {
+          unreadBtn.style.color = "var(--primary)";
+        } else {
+          unreadBtn.style.color = "var(--text-secondary)";
+        }
+
+        // Setup Meta Badges
+        const catBadge = document.getElementById("detail-category-badge");
+        catBadge.className = `badge badge-${msg.category.toLowerCase()}`;
+        catBadge.innerText = msg.category;
+
+        const priBadge = document.getElementById("detail-priority-badge");
+        priBadge.className = `badge badge-priority-${msg.priority.toLowerCase()}`;
+
+        let priorityEmoji = "🟢";
+        if (msg.priority === "High") priorityEmoji = "🔴";
+        if (msg.priority === "Medium") priorityEmoji = "🟡";
+        priBadge.innerText = `${priorityEmoji} ${msg.priority}`;
+
+        // Render Conversation Replies
+        const threadSection = document.getElementById("reply-thread-section");
+        const repliesContainer = document.getElementById("replies-container");
+
+        if (msg.replies && msg.replies.length > 0) {
+          threadSection.style.display = "block";
+          repliesContainer.innerHTML = "";
+          msg.replies.forEach((reply) => {
+            const bubble = document.createElement("div");
+            bubble.className = "reply-bubble";
+            bubble.innerHTML = `
+              <div class="reply-bubble-header">
+                <span>${reply.author}</span>
+                <span class="reply-bubble-time">${reply.time}</span>
+              </div>
+              <div class="reply-bubble-text">${reply.text}</div>
+            `;
+            repliesContainer.appendChild(bubble);
+          });
+        } else {
+          threadSection.style.display = "none";
+        }
+      }
+
+      // Actions implementation
+      function selectMessage(id) {
+        selectedMessageId = id;
+        const msg = messages.find((m) => m.id === id);
+        if (msg && msg.status === "unread") {
+          msg.status = "read";
+          saveToLocalStorage();
+          calculateStats();
+        }
+        renderList();
+        renderActiveDetails();
+      }
+
+      function toggleStar(event, id) {
+        if (event) event.stopPropagation();
+        const msg = messages.find((m) => m.id === id);
+        if (msg) {
+          msg.starred = !msg.starred;
+          saveToLocalStorage();
+          showToast(msg.starred ? "Message starred" : "Star removed", "info");
+          renderDashboard();
+        }
+      }
+
+      function markActiveUnread() {
+        if (!selectedMessageId) return;
+        const msg = messages.find((m) => m.id === selectedMessageId);
+        if (msg) {
+          msg.status = "unread";
+          selectedMessageId = null; // deselect
+          saveToLocalStorage();
+          showToast("Message marked as unread", "info");
+          renderDashboard();
+        }
+      }
+
+      async function deleteActiveMessage() {
+        if (!selectedMessageId) return;
+
+        try {
+          const response = await fetch(`${API_URL}/${selectedMessageId}`, {
+            method: "DELETE",
+            headers: authHeaders,
+          });
+
+          if (!response.ok) {
+            throw new Error("Delete failed");
+          }
+
+          messages = messages.filter((m) => m.id !== selectedMessageId);
+
+          selectedMessageId = null;
+
+          renderDashboard();
+
+          showToast("Message deleted", "success");
+        } catch (err) {
+          console.log(err);
+
+          showToast("Unable to delete message", "danger");
+        }
+      }
+
+      function sendReply() {
+        if (!selectedMessageId) return;
+        const input = document.getElementById("composer-reply-input");
+        const text = input.value.trim();
+        if (!text) return;
+
+        const msg = messages.find((m) => m.id === selectedMessageId);
+        if (msg) {
+          if (!msg.replies) msg.replies = [];
+          msg.replies.push({
+            author: "Roshani Bhor (Support)",
+            time: "Just now",
+            text: text,
+          });
+          input.value = "";
+          saveToLocalStorage();
+          showToast("Reply logged successfully!", "success");
+          renderDashboard();
+
+          // Scroll active thread bottom
+          setTimeout(() => {
+            const scrollArea = document.querySelector(".detail-body");
+            if (scrollArea) scrollArea.scrollTop = scrollArea.scrollHeight;
+          }, 50);
+        }
+      }
+
+      // Compose Message Modal handlers
+      function openCompose() {
+        document.getElementById("compose-modal").classList.add("open");
+      }
+
+      function closeCompose() {
+        document.getElementById("compose-modal").classList.remove("open");
+        document.getElementById("compose-form").reset();
+      }
+
+      function handleComposeSubmit(event) {
+        event.preventDefault();
+
+        const name = document.getElementById("comp-name").value.trim();
+        const email = document.getElementById("comp-email").value.trim();
+        const category = document.getElementById("comp-category").value;
+        const rawPriority = document.getElementById("comp-priority").value;
+        const message = document.getElementById("comp-message").value.trim();
+
+        // Remove emoji prefix for priority string matching
+        const priority = rawPriority.includes("High")
+          ? "High"
+          : rawPriority.includes("Medium")
+            ? "Medium"
+            : "Low";
+
+        const newMsg = {
+          id: `msg-${Date.now()}`,
+          name,
+          email,
+          message,
+          category,
+          priority,
+          status: "unread",
+          timestamp: "Just now",
+          starred: false,
+          replies: [],
+        };
+
+        messages.unshift(newMsg);
+        saveToLocalStorage();
+        closeCompose();
+        showToast("New message logged in inbox!", "success");
+        selectedMessageId = newMsg.id; // Auto select newly composed
+        renderDashboard();
+      }
+
+      // Toasts System
+      function showToast(text, type = "info") {
+        const container = document.getElementById("toast-container");
+        const toast = document.createElement("div");
+        toast.className = "toast";
+
+        const isSuccess = type === "success";
+        const iconColor = isSuccess ? "var(--success)" : "var(--primary)";
+
+        toast.innerHTML = `
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="${iconColor}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            ${isSuccess ? '<polyline points="20 6 9 17 4 12"/>' : '<circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="16" y2="12"/><line x1="12" x2="12.01" y1="8" y2="8"/>'}
+          </svg>
+          <span>${text}</span>
+        `;
+
+        container.appendChild(toast);
+
+        // Reflow for transition
+        setTimeout(() => toast.classList.add("show"), 10);
+
+        setTimeout(() => {
+          toast.classList.remove("show");
+          setTimeout(() => toast.remove(), 300);
+        }, 3500);
+      }
+
+      // Export Raw HTML Drawer logic
+      function openExportDrawer() {
+        const drawer = document.getElementById("export-drawer");
+        const codeBox = document.getElementById("code-box");
+
+        // Show current document HTML as source
+        codeBox.innerText =
+          "<!doctype html>\n" + document.documentElement.outerHTML;
+        drawer.classList.add("open");
+      }
+
+      function closeExportDrawer() {
+        document.getElementById("export-drawer").classList.remove("open");
+      }
+
+      function copyExportSource() {
+        const codeBox = document.getElementById("code-box");
+        navigator.clipboard
+          .writeText(codeBox.innerText)
+          .then(() => {
+            showToast("Source HTML copied to clipboard!", "success");
+          })
+          .catch(() => {
+            showToast("Copy failed. Please manually copy code text.", "danger");
+          });
+      }
+
+      // Theme logic
+      function toggleTheme() {
+        const currentTheme =
+          document.documentElement.getAttribute("data-theme") || "light";
+        const newTheme = currentTheme === "light" ? "dark" : "light";
+
+        document.documentElement.setAttribute("data-theme", newTheme);
+        localStorage.setItem("inboxflow_theme", newTheme);
+
+        // Update Icons
+        document.getElementById("theme-sun-icon").style.display =
+          newTheme === "light" ? "none" : "block";
+        document.getElementById("theme-moon-icon").style.display =
+          newTheme === "light" ? "block" : "none";
+
+        showToast(`Theme switched to ${newTheme} mode`, "info");
+      }
+
+      function initTheme() {
+        const saved = localStorage.getItem("inboxflow_theme") || "light";
+        document.documentElement.setAttribute("data-theme", saved);
+        document.getElementById("theme-sun-icon").style.display =
+          saved === "light" ? "none" : "block";
+        document.getElementById("theme-moon-icon").style.display =
+          saved === "light" ? "block" : "none";
+      }
+
+      // DOM Setup Listeners
+      window.addEventListener("DOMContentLoaded", () => {
+        initTheme();
+        initData();
+
+        document.getElementById("logout-btn").addEventListener("click", () => {
+          localStorage.removeItem("token");
+
+          window.location.href = "login.html";
+        });
+
+        // Search action
+        document
+          .getElementById("search-input")
+          .addEventListener("input", (e) => {
+            searchQuery = e.target.value;
+            renderList();
+          });
+
+        // Filter chips actions
+        document.querySelectorAll(".filter-pill").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            document
+              .querySelectorAll(".filter-pill")
+              .forEach((b) => b.classList.remove("active"));
+            e.target.classList.add("active");
+            currentTab = e.target.getAttribute("data-tab");
+            renderList();
+          });
+        });
+
+        // Priority filter selector
+        document
+          .getElementById("priority-filter")
+          .addEventListener("change", (e) => {
+            currentPriority = e.target.value;
+            renderList();
+          });
+
+        // Category pill selectors
+        document.querySelectorAll(".category-pill").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            document
+              .querySelectorAll(".category-pill")
+              .forEach((b) => b.classList.remove("active"));
+            e.target.classList.add("active");
+            currentCategory = e.target.getAttribute("data-cat");
+            renderList();
+          });
+        });
+
+        // Hamburger mobile slide drawer
+        document
+          .getElementById("hamburger-btn")
+          .addEventListener("click", () => {
+            const sidebar = document.getElementById("sidebar");
+            sidebar.classList.toggle("open");
+          });
+
+        // Close sidebar if mobile workspace clicked
+        document.querySelector("main").addEventListener("click", (e) => {
+          if (window.innerWidth <= 768) {
+            const sidebar = document.getElementById("sidebar");
+            if (
+              sidebar.classList.contains("open") &&
+              !e.target.closest("#hamburger-btn") &&
+              !e.target.closest("#sidebar")
+            ) {
+              sidebar.classList.remove("open");
+            }
+          }
+        });
+
+        // Detail Action Events
+        document
+          .getElementById("detail-star-btn")
+          .addEventListener("click", () => toggleStar(null, selectedMessageId));
+        document
+          .getElementById("detail-unread-btn")
+          .addEventListener("click", markActiveUnread);
+        document
+          .getElementById("detail-delete-btn")
+          .addEventListener("click", deleteActiveMessage);
+        document
+          .getElementById("send-reply-btn")
+          .addEventListener("click", sendReply);
+
+        // Quick Reply Template Chips
+        document.querySelectorAll(".template-chip").forEach((chip) => {
+          chip.addEventListener("click", (e) => {
+            document.getElementById("composer-reply-input").value =
+              e.target.getAttribute("data-text");
+          });
+        });
+
+        // Mobile Back to list pane button
+        document
+          .getElementById("mobile-back-btn")
+          .addEventListener("click", () => {
+            selectedMessageId = null;
+            renderDashboard();
+          });
+
+        // Compose Modal actions
+        document
+          .getElementById("compose-btn")
+          .addEventListener("click", openCompose);
+        document
+          .getElementById("close-compose-btn")
+          .addEventListener("click", closeCompose);
+        document
+          .getElementById("cancel-compose-btn")
+          .addEventListener("click", closeCompose);
+        document
+          .getElementById("compose-form")
+          .addEventListener("submit", handleComposeSubmit);
+
+        // Export drawer trigger
+        document
+          .getElementById("export-code-btn")
+          .addEventListener("click", openExportDrawer);
+        document
+          .getElementById("close-drawer-btn")
+          .addEventListener("click", closeExportDrawer);
+        document
+          .getElementById("copy-source-btn")
+          .addEventListener("click", copyExportSource);
+
+        // Theme Toggle trigger
+        document
+          .getElementById("theme-toggle-btn")
+          .addEventListener("click", toggleTheme);
+      });
+    </script>
+  </body>
+</html>
